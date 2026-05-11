@@ -162,12 +162,15 @@ NX_SECURE_EC_PUBLIC_KEY              *ec_pubkey;
         switch ((UINT)((packet_buffer[0] << 8) + packet_buffer[1]))
         {
         case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA256:
+        case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP256R1TLS13_SHA256:
             signature_algorithm = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_256;
             break;
         case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA384:
+        case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP384R1TLS13_SHA384:
             signature_algorithm = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_384;
             break;
         case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA512:
+        case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP512R1TLS13_SHA512:
             signature_algorithm = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_512;
             break;
         default:

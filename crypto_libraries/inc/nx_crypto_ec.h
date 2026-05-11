@@ -460,12 +460,21 @@ extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_secp224r1;
 extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_secp256r1;
 extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_secp384r1;
 extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_secp521r1;
+extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_brainpoolP256r1;
+extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_brainpoolP384r1;
+extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_brainpoolP512r1;
 
 #define NX_CRYPTO_EC_GET_SECP192R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_secp192r1
 #define NX_CRYPTO_EC_GET_SECP224R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_secp224r1
 #define NX_CRYPTO_EC_GET_SECP256R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_secp256r1
 #define NX_CRYPTO_EC_GET_SECP384R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_secp384r1
 #define NX_CRYPTO_EC_GET_SECP521R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_secp521r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP256R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP256r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP384R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP384r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP512R1(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP512r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP256R1TLS13(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP256r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP384R1TLS13(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP384r1
+#define NX_CRYPTO_EC_GET_BRAINPOOLP512R1TLS13(curve) curve = (NX_CRYPTO_EC *)&_nx_crypto_ec_brainpoolP512r1
 
 UINT _nx_crypto_ec_point_is_infinite(NX_CRYPTO_EC_POINT *point);
 VOID _nx_crypto_ec_point_set_infinite(NX_CRYPTO_EC_POINT *point);
@@ -614,6 +623,36 @@ UINT _nx_crypto_method_ec_secp521r1_operation(UINT op,
                                               VOID *crypto_metadata, ULONG crypto_metadata_size,
                                               VOID *packet_ptr,
                                               VOID (*nx_crypto_hw_process_callback)(VOID *, UINT));
+UINT _nx_crypto_method_ec_brainpoolP256r1_operation(UINT op,
+                                                    VOID *handle,
+                                                    struct NX_CRYPTO_METHOD_STRUCT *method,
+                                                    UCHAR *key, NX_CRYPTO_KEY_SIZE key_size_in_bits,
+                                                    UCHAR *input, ULONG input_length_in_byte,
+                                                    UCHAR *iv_ptr,
+                                                    UCHAR *output, ULONG output_length_in_byte,
+                                                    VOID *crypto_metadata, ULONG crypto_metadata_size,
+                                                    VOID *packet_ptr,
+                                                    VOID (*nx_crypto_hw_process_callback)(VOID *, UINT));
+UINT _nx_crypto_method_ec_brainpoolP384r1_operation(UINT op,
+                                                    VOID *handle,
+                                                    struct NX_CRYPTO_METHOD_STRUCT *method,
+                                                    UCHAR *key, NX_CRYPTO_KEY_SIZE key_size_in_bits,
+                                                    UCHAR *input, ULONG input_length_in_byte,
+                                                    UCHAR *iv_ptr,
+                                                    UCHAR *output, ULONG output_length_in_byte,
+                                                    VOID *crypto_metadata, ULONG crypto_metadata_size,
+                                                    VOID *packet_ptr,
+                                                    VOID (*nx_crypto_hw_process_callback)(VOID *, UINT));
+UINT _nx_crypto_method_ec_brainpoolP512r1_operation(UINT op,
+                                                    VOID *handle,
+                                                    struct NX_CRYPTO_METHOD_STRUCT *method,
+                                                    UCHAR *key, NX_CRYPTO_KEY_SIZE key_size_in_bits,
+                                                    UCHAR *input, ULONG input_length_in_byte,
+                                                    UCHAR *iv_ptr,
+                                                    UCHAR *output, ULONG output_length_in_byte,
+                                                    VOID *crypto_metadata, ULONG crypto_metadata_size,
+                                                    VOID *packet_ptr,
+                                                    VOID (*nx_crypto_hw_process_callback)(VOID *, UINT));
 
 #ifdef NX_CRYPTO_ENABLE_CURVE25519_448
 extern NX_CRYPTO_CONST NX_CRYPTO_EC _nx_crypto_ec_x25519;

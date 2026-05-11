@@ -74,6 +74,9 @@ UINT   ext_len_pos = 0;
 UINT   sighash_len = 0;
 UINT   i;
 UINT   sign_alg;
+UINT   j;
+UINT   duplicate;
+UINT   sign_alg_start = 0;
 #endif
 
     /* Structure:
@@ -162,6 +165,7 @@ UINT   sign_alg;
             {
                 /* Skip length field.  */
                 length = length + 2;
+                sign_alg_start = length;
 
                 /* Add supported signature algorithms.  */
                 for (i = 0; i < tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups_count; i++)
@@ -171,13 +175,40 @@ UINT   sign_alg;
                     case (NX_CRYPTO_EC_SECP256R1 & 0x00FF):
                         sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA256;
                         break;
+                    case (NX_CRYPTO_EC_BRAINPOOLP256r1 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP256r1TLS13 & 0x00FF):
+                        sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP256R1TLS13_SHA256;
+                        break;
                     case (NX_CRYPTO_EC_SECP384R1 & 0x00FF):
                         sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA384;
+                        break;
+                    case (NX_CRYPTO_EC_BRAINPOOLP384r1 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP384r1TLS13 & 0x00FF):
+                        sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP384R1TLS13_SHA384;
                         break;
                     case (NX_CRYPTO_EC_SECP521R1 & 0x00FF):
                         sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA512;
                         break;
+                    case (NX_CRYPTO_EC_BRAINPOOLP512r1 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP512r1TLS13 & 0x00FF):
+                        sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP512R1TLS13_SHA512;
+                        break;
                     default:
+                        continue;
+                    }
+
+                    duplicate = NX_FALSE;
+                    for (j = 0; j < sighash_len; j += 2)
+                    {
+                        if ((UINT)((packet_buffer[sign_alg_start + j] << 8) + packet_buffer[sign_alg_start + j + 1]) == sign_alg)
+                        {
+                            duplicate = NX_TRUE;
+                            break;
+                        }
+                    }
+
+                    if (duplicate)
+                    {
                         continue;
                     }
 

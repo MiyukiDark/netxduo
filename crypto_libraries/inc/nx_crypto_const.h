@@ -184,6 +184,9 @@ extern   "C" {
 #define NX_CRYPTO_EC_BRAINPOOLP512r1             0x0006001C
 #define NX_CRYPTO_EC_X25519                      0x0006001D
 #define NX_CRYPTO_EC_X448                        0x0006001E
+#define NX_CRYPTO_EC_BRAINPOOLP256r1TLS13        0x0006001F
+#define NX_CRYPTO_EC_BRAINPOOLP384r1TLS13        0x00060020
+#define NX_CRYPTO_EC_BRAINPOOLP512r1TLS13        0x00060021
 #define NX_CRYPTO_EC_FFDHE2048                   0x00060100
 #define NX_CRYPTO_EC_FFDHE3072                   0x00060101
 #define NX_CRYPTO_EC_FFDHE4096                   0x00060102
@@ -292,7 +295,7 @@ extern   "C" {
 typedef UINT NX_CRYPTO_KEY_SIZE;
 
 #define NX_CRYPTO_SUCCESS                        0x0           /* Function returned successfully. */
-#define NX_CRYPTO_INVALID_LIBRARY                0x20001       /* Crypto library has not been initialized or failed
+#define NX_CRYPTO_INVALID_LIBRARY                0x20001       /* Crypto library has not been initialized or failed 
                                                                   the Power On Self Test (POST). */
 #define NX_CRYPTO_UNSUPPORTED_KEY_SIZE           0x20002       /* Unsupported key size.  */
 #define NX_CRYPTO_AUTHENTICATION_FAILED          0x20003       /* Authentication failed.  */

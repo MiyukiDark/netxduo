@@ -534,6 +534,33 @@ UCHAR expected_signature = 0;
             {
                 group = (USHORT)((groups[j] << 8) + groups[j + 1]);
 
+#if (NX_SECURE_TLS_TLS_1_3_ENABLED) && !defined(NX_SECURE_TLS_SERVER_DISABLED)
+                if (tls_session -> nx_secure_tls_1_3)
+                {
+                    switch (group)
+                    {
+                    case (NX_CRYPTO_EC_BRAINPOOLP256r1 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP384r1 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP512r1 & 0x00FF):
+                        continue;
+                    default:
+                        break;
+                    }
+                }
+                else
+#endif
+                {
+                    switch (group)
+                    {
+                    case (NX_CRYPTO_EC_BRAINPOOLP256r1TLS13 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP384r1TLS13 & 0x00FF):
+                    case (NX_CRYPTO_EC_BRAINPOOLP512r1TLS13 & 0x00FF):
+                        continue;
+                    default:
+                        break;
+                    }
+                }
+
                 status = _nx_secure_tls_find_curve_method(&tls_session -> nx_secure_tls_ecc, group, &curve_method, &new_curve_priority);
 
                 if ((status == NX_CRYTPO_MISSING_ECC_CURVE) || (new_curve_priority > curve_priority))
@@ -1110,11 +1137,20 @@ NX_SECURE_X509_CERT *local_certificate = NX_NULL;
             case NX_CRYPTO_EC_SECP256R1:
                 expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA256;
                 break;
+            case NX_CRYPTO_EC_BRAINPOOLP256r1:
+                expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP256R1TLS13_SHA256;
+                break;
             case NX_CRYPTO_EC_SECP384R1:
                 expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA384;
                 break;
+            case NX_CRYPTO_EC_BRAINPOOLP384r1:
+                expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP384R1TLS13_SHA384;
+                break;
             case NX_CRYPTO_EC_SECP521R1:
                 expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_SHA512;
+                break;
+            case NX_CRYPTO_EC_BRAINPOOLP512r1:
+                expected_sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP512R1TLS13_SHA512;
                 break;
             default:
                 return;
@@ -1208,12 +1244,15 @@ VOID _nx_secure_tls_get_signature_algorithm_id(UINT signature_algorithm, USHORT 
         *signature_algorithm_id = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_224;
         break;
     case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA256:
+    case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP256R1TLS13_SHA256:
         *signature_algorithm_id = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_256;
         break;
     case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA384:
+    case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP384R1TLS13_SHA384:
         *signature_algorithm_id = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_384;
         break;
     case NX_SECURE_TLS_SIGNATURE_ECDSA_SHA512:
+    case NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP512R1TLS13_SHA512:
         *signature_algorithm_id = NX_SECURE_TLS_X509_TYPE_ECDSA_SHA_512;
         break;
     default:
@@ -1559,6 +1598,5 @@ NX_SECURE_TLS_PSK_STORE *psk_store;
     return(NX_SUCCESS);
 }
 #endif
-
 
 

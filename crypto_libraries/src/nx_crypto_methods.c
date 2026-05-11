@@ -505,6 +505,48 @@ NX_CRYPTO_METHOD crypto_method_ec_secp521 =
     _nx_crypto_method_ec_secp521r1_operation, /* Operation                              */
 };
 
+/* Declare a placeholder for EC brainpoolP256r1. */
+NX_CRYPTO_METHOD crypto_method_ec_brainpoolP256 =
+{
+    NX_CRYPTO_EC_BRAINPOOLP256r1,             /* EC placeholder                         */
+    256,                                      /* Key size in bits                       */
+    0,                                        /* IV size in bits                        */
+    0,                                        /* ICV size in bits, not used.            */
+    0,                                        /* Block size in bytes.                   */
+    0,                                        /* Metadata size in bytes                 */
+    NX_CRYPTO_NULL,                           /* Initialization routine.                */
+    NX_CRYPTO_NULL,                           /* Cleanup routine, not used.             */
+    _nx_crypto_method_ec_brainpoolP256r1_operation, /* Operation                         */
+};
+
+/* Declare a placeholder for EC brainpoolP384r1. */
+NX_CRYPTO_METHOD crypto_method_ec_brainpoolP384 =
+{
+    NX_CRYPTO_EC_BRAINPOOLP384r1,             /* EC placeholder                         */
+    384,                                      /* Key size in bits                       */
+    0,                                        /* IV size in bits                        */
+    0,                                        /* ICV size in bits, not used.            */
+    0,                                        /* Block size in bytes.                   */
+    0,                                        /* Metadata size in bytes                 */
+    NX_CRYPTO_NULL,                           /* Initialization routine.                */
+    NX_CRYPTO_NULL,                           /* Cleanup routine, not used.             */
+    _nx_crypto_method_ec_brainpoolP384r1_operation, /* Operation                         */
+};
+
+/* Declare a placeholder for EC brainpoolP512r1. */
+NX_CRYPTO_METHOD crypto_method_ec_brainpoolP512 =
+{
+    NX_CRYPTO_EC_BRAINPOOLP512r1,             /* EC placeholder                         */
+    512,                                      /* Key size in bits                       */
+    0,                                        /* IV size in bits                        */
+    0,                                        /* ICV size in bits, not used.            */
+    0,                                        /* Block size in bytes.                   */
+    0,                                        /* Metadata size in bytes                 */
+    NX_CRYPTO_NULL,                           /* Initialization routine.                */
+    NX_CRYPTO_NULL,                           /* Cleanup routine, not used.             */
+    _nx_crypto_method_ec_brainpoolP512r1_operation, /* Operation                         */
+};
+
 #ifdef NX_CRYPTO_ENABLE_CURVE25519_448
 
 /* Declare a placeholder for EC x25519. */

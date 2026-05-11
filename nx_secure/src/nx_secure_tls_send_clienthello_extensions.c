@@ -309,6 +309,13 @@ static UINT _nx_secure_tls_send_clienthello_sig_extension(NX_SECURE_TLS_SESSION 
                                                           ULONG available_size)
 {
 ULONG  offset, ext_pos;
+ULONG  signature_algorithm_bytes;
+#if (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE)
+ULONG  sign_alg_start;
+UINT   j;
+UINT   sign_alg;
+UINT   duplicate;
+#endif /* (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE) */
 USHORT ext_len, sig_len, sighash_len, ext;
 UINT i;
 USHORT signature_algorithm;
@@ -322,8 +329,15 @@ NX_SECURE_X509_CRYPTO *cipher_table;
      * by a single octet. Therefore each entry in the list is 2 bytes long.
      */
 
-    if (available_size < (*packet_offset + 6u +
-                          (ULONG)(tls_session -> nx_secure_tls_crypto_table -> nx_secure_tls_x509_cipher_table_size << 1)))
+    signature_algorithm_bytes = (ULONG)(tls_session -> nx_secure_tls_crypto_table -> nx_secure_tls_x509_cipher_table_size << 1);
+#if (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE)
+    if (tls_session -> nx_secure_tls_1_3)
+    {
+        signature_algorithm_bytes += (ULONG)(tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups_count << 1);
+    }
+#endif /* (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE) */
+
+    if (available_size < (*packet_offset + 6u + signature_algorithm_bytes))
     {
 
         /* Packet buffer too small. */
@@ -335,6 +349,9 @@ NX_SECURE_X509_CRYPTO *cipher_table;
 
     ext_pos = offset;
     offset += 6;
+#if (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE)
+    sign_alg_start = offset;
+#endif /* (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE) */
 
     ext_len = sighash_len = 0;
 
@@ -357,6 +374,52 @@ NX_SECURE_X509_CRYPTO *cipher_table;
         offset += 2;
         sighash_len = (USHORT)(sighash_len + 2);
     }
+
+#if (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE)
+    if (tls_session -> nx_secure_tls_1_3)
+    {
+        for (i = 0; i < tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups_count; i++)
+        {
+            switch (tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups[i])
+            {
+            case (NX_CRYPTO_EC_BRAINPOOLP256r1 & 0x00FF):
+            case (NX_CRYPTO_EC_BRAINPOOLP256r1TLS13 & 0x00FF):
+                sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP256R1TLS13_SHA256;
+                break;
+            case (NX_CRYPTO_EC_BRAINPOOLP384r1 & 0x00FF):
+            case (NX_CRYPTO_EC_BRAINPOOLP384r1TLS13 & 0x00FF):
+                sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP384R1TLS13_SHA384;
+                break;
+            case (NX_CRYPTO_EC_BRAINPOOLP512r1 & 0x00FF):
+            case (NX_CRYPTO_EC_BRAINPOOLP512r1TLS13 & 0x00FF):
+                sign_alg = NX_SECURE_TLS_SIGNATURE_ECDSA_BRAINPOOLP512R1TLS13_SHA512;
+                break;
+            default:
+                continue;
+            }
+
+            duplicate = NX_FALSE;
+            for (j = 0; j < sighash_len; j += 2)
+            {
+                if ((UINT)((packet_buffer[sign_alg_start + j] << 8) + packet_buffer[sign_alg_start + j + 1]) == sign_alg)
+                {
+                    duplicate = NX_TRUE;
+                    break;
+                }
+            }
+
+            if (duplicate)
+            {
+                continue;
+            }
+
+            packet_buffer[offset] = (UCHAR)(sign_alg >> 8);
+            packet_buffer[offset + 1] = (UCHAR)(sign_alg);
+            offset += 2;
+            sighash_len = (USHORT)(sighash_len + 2);
+        }
+    }
+#endif /* (NX_SECURE_TLS_TLS_1_3_ENABLED) && defined(NX_SECURE_ENABLE_ECC_CIPHERSUITE) */
 
     ext = NX_SECURE_TLS_EXTENSION_SIGNATURE_ALGORITHMS;  /* Signature algorithms */
     ext_len = (USHORT)(ext_len + 2);
@@ -656,6 +719,7 @@ UINT   entry_index;
 UINT   entry_length;
 UINT   key_length;
 UINT   data_length;
+UINT   i;
 NX_SECURE_TLS_ECDHE_HANDSHAKE_DATA   *ecdhe_data;
 USHORT named_curve;
 
@@ -722,6 +786,21 @@ USHORT named_curve;
 
         /* Select default entry is based on the actual curves we support. */
         entry_index = 0;
+        for (i = 0; i < tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups_count; i++)
+        {
+            switch (tls_session -> nx_secure_tls_ecc.nx_secure_tls_ecc_supported_groups[i])
+            {
+            case (NX_CRYPTO_EC_BRAINPOOLP256r1 & 0x00FF):
+            case (NX_CRYPTO_EC_BRAINPOOLP384r1 & 0x00FF):
+            case (NX_CRYPTO_EC_BRAINPOOLP512r1 & 0x00FF):
+                continue;
+            default:
+                entry_index = i;
+                break;
+            }
+
+            break;
+        }
     }
 
     /* Get the ECDHE structure for our key data. */
